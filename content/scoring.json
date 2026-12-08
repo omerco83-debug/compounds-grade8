@@ -1,0 +1,24 @@
+{
+  "_הסבר": "הגדרות הניקוד. אפשר לשנות כאן משקלות וערכי ניקוד בלי לגעת בקוד. אחרי שינוי: npm run build.",
+  "weights": { "auto": 50, "teacher": 50 },
+  "attemptFactors": [1, 0.5],
+  "hintPenalty": 0.1,
+  "rubricMax": 3,
+  "includeHomework": true,
+  "goodThreshold": 0.8,
+  "reviewThreshold": 0.6,
+  "autoTypes": ["mcq", "symbol-write", "table", "sort", "match", "builder-tasks", "model-formula", "compounds-form", "lab-data", "atom-count", "complete-after", "find-mistake"],
+  "teacherTypes": ["open", "voice", "photo", "particle-draw"],
+  "_scoreOnly": "משימות שהציון שלהן נקבע לפי מספר הטעויות ולא לפי מספר הניסיונות",
+  "scoreOnlyTypes": ["match"],
+  "_itemWeights": "משקל של משימה מסוימת (ברירת מחדל 1). למשל משימה חשובה במיוחד = 2",
+  "itemWeights": {
+    "p1-mine": 2,
+    "p1-riddle-open": 2,
+    "p1-voice": 2,
+    "p2-draw-task": 2,
+    "p2-exit-open": 2
+  },
+  "_exclude": "משימות שלא נכנסות לציון",
+  "exclude": []
+}

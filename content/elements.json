@@ -1,0 +1,20 @@
+{
+  "_הסבר": "רשימת היסודות ביחידה. color = צבע האטום בהדמיות (צבעי CPK מוסכמים). maxBonds = כמה קשרים האטום יכול ליצור בבונה המולקולות.",
+  "elements": [
+    { "symbol": "H",  "nameHe": "מימן",      "latin": "Hydrogenium", "color": "#F4F6F8", "text": "#1B2433", "covalent": 0.31, "vdw": 1.20, "maxBonds": 1, "lonePairs": 0 },
+    { "symbol": "O",  "nameHe": "חמצן",      "latin": "Oxygenium",   "color": "#E0322B", "text": "#FFFFFF", "covalent": 0.66, "vdw": 1.52, "maxBonds": 2, "lonePairs": 2 },
+    { "symbol": "C",  "nameHe": "פחמן",      "latin": "Carbo",       "color": "#3B4048", "text": "#FFFFFF", "covalent": 0.76, "vdw": 1.70, "maxBonds": 4, "lonePairs": 0 },
+    { "symbol": "N",  "nameHe": "חנקן",      "latin": "Nitrogenium", "color": "#3060D8", "text": "#FFFFFF", "covalent": 0.71, "vdw": 1.55, "maxBonds": 3, "lonePairs": 1 },
+    { "symbol": "Na", "nameHe": "נתרן",      "latin": "Natrium",     "color": "#8E5AC8", "text": "#FFFFFF", "covalent": 1.66, "vdw": 2.27 },
+    { "symbol": "Cl", "nameHe": "כלור",      "latin": "Chlorum",     "color": "#2FB34A", "text": "#FFFFFF", "covalent": 1.02, "vdw": 1.75, "maxBonds": 1, "lonePairs": 3 },
+    { "symbol": "Fe", "nameHe": "ברזל",      "latin": "Ferrum",      "color": "#B8642E", "text": "#FFFFFF", "covalent": 1.32, "vdw": 2.00 },
+    { "symbol": "S",  "nameHe": "גופרית",    "latin": "Sulfur",      "color": "#E9C82A", "text": "#1B2433", "covalent": 1.05, "vdw": 1.80, "maxBonds": 2, "lonePairs": 2 },
+    { "symbol": "Cu", "nameHe": "נחושת",     "latin": "Cuprum",      "color": "#C8743A", "text": "#FFFFFF", "covalent": 1.32, "vdw": 1.40 },
+    { "symbol": "Mg", "nameHe": "מגנזיום",   "latin": "Magnesium",   "color": "#7FA9A0", "text": "#FFFFFF", "covalent": 1.41, "vdw": 1.73 },
+    { "symbol": "Ca", "nameHe": "סידן",      "latin": "Calcium",     "color": "#8A9A55", "text": "#FFFFFF", "covalent": 1.76, "vdw": 2.31 },
+    { "symbol": "K",  "nameHe": "אשלגן",     "latin": "Kalium",      "color": "#7B3FA8", "text": "#FFFFFF", "covalent": 2.03, "vdw": 2.75 },
+    { "symbol": "Zn", "nameHe": "אבץ",       "latin": "Zincum",      "color": "#7D80B0", "text": "#FFFFFF", "covalent": 1.22, "vdw": 1.39 },
+    { "symbol": "Al", "nameHe": "אלומיניום", "latin": "Aluminium",   "color": "#AEB6C2", "text": "#1B2433", "covalent": 1.21, "vdw": 1.84 },
+    { "symbol": "He", "nameHe": "הליום",     "latin": "Helium",      "color": "#CDEFF0", "text": "#1B2433", "covalent": 0.28, "vdw": 1.40 }
+  ]
+}

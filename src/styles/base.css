@@ -1,0 +1,144 @@
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: var(--lh);
+  color: var(--ink-900);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { margin: 0 0 var(--s3); line-height: 1.25; font-weight: 600; }
+h1 { font-size: var(--fs-2xl); }
+h2 { font-size: var(--fs-xl); }
+h3 { font-size: var(--fs-lg); }
+p { margin: 0 0 var(--s3); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-sm); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- נוסחה כימית ---------- */
+.chem {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: 500;
+  white-space: nowrap;
+  font-feature-settings: 'lnum';
+}
+.chem sub { font-size: 0.72em; vertical-align: -0.28em; line-height: 0; margin-inline-start: 0.02em; }
+
+/* ---------- כפתורים ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 42px; padding: 0 var(--s4);
+  border: 1px solid transparent; border-radius: var(--r-md);
+  font-weight: 500; font-size: var(--fs-sm); cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+  user-select: none;
+}
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not([disabled]) { background: var(--primary-600); }
+.btn-secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink-900); }
+.btn-secondary:hover:not([disabled]) { background: var(--surface-2); border-color: var(--ink-300); }
+.btn-ghost { background: transparent; color: var(--primary); }
+.btn-ghost:hover:not([disabled]) { background: var(--primary-050); }
+.btn-hint { background: var(--hint-050); color: var(--hint); border-color: #DCD2F3; }
+.btn-sm { min-height: 34px; padding: 0 var(--s3); font-size: var(--fs-xs); }
+.btn-icon { width: 40px; padding: 0; }
+.btn-block { width: 100%; }
+
+/* ---------- כרטיסים ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1); padding: var(--s5);
+}
+.card-title { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-lg); font-weight: 600; margin-bottom: var(--s3); }
+.eyebrow { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .02em; color: var(--primary); margin-bottom: var(--s1); }
+.muted { color: var(--ink-500); }
+
+/* ---------- תגיות ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+  border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 500;
+  background: var(--surface-2); color: var(--ink-700); border: 1px solid var(--line);
+}
+.tag-auto { background: var(--primary-050); color: var(--primary); border-color: #CBDAF1; }
+.tag-teacher { background: var(--accent-050); color: #A35A12; border-color: #F2D7B5; }
+.tag-predict { background: var(--hint-050); color: var(--hint); border-color: #DCD2F3; }
+.tag-action { background: var(--ok-050); color: var(--ok); border-color: #C5E6D2; }
+
+/* ---------- שאלה סגורה ---------- */
+.options { display: grid; gap: var(--s2); margin: var(--s3) 0; }
+.option {
+  display: flex; align-items: flex-start; gap: var(--s3); width: 100%; text-align: start;
+  padding: var(--s3) var(--s4); border-radius: var(--r-md);
+  background: var(--surface); border: 1.5px solid var(--line-strong); cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.option:hover { border-color: var(--primary); background: var(--primary-050); }
+.option .bullet {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ink-300);
+  display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-500); margin-top: 1px;
+}
+.option.is-selected { border-color: var(--primary); background: var(--primary-050); }
+.option.is-correct { border-color: var(--ok); background: var(--ok-050); }
+.option.is-correct .bullet { background: var(--ok); border-color: var(--ok); color: #fff; }
+.option.is-wrong { border-color: var(--bad); background: var(--bad-050); }
+.option.is-wrong .bullet { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+/* ---------- משוב ורמז ---------- */
+.feedback {
+  display: flex; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-md);
+  border-inline-start: 4px solid; font-size: var(--fs-sm); margin: var(--s3) 0;
+}
+.feedback svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+.feedback-ok { background: var(--ok-050); border-color: var(--ok); }
+.feedback-ok svg { color: var(--ok); }
+.feedback-bad { background: var(--bad-050); border-color: var(--bad); }
+.feedback-bad svg { color: var(--bad); }
+.feedback-hint { background: var(--hint-050); border-color: var(--hint); }
+.feedback-hint svg { color: var(--hint); }
+.feedback-info { background: var(--primary-050); border-color: var(--primary); }
+.feedback-info svg { color: var(--primary); }
+
+/* ---------- שדות ---------- */
+.field { display: grid; gap: 6px; margin-bottom: var(--s3); }
+.field label { font-size: var(--fs-sm); font-weight: 500; }
+.input, .textarea, .select {
+  width: 100%; padding: 10px 12px; border-radius: var(--r-md);
+  border: 1.5px solid var(--line-strong); background: var(--surface);
+  transition: border-color var(--t-fast);
+}
+.input:focus, .textarea:focus, .select:focus { border-color: var(--primary); outline: none; box-shadow: var(--focus); }
+.textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+.input-formula { direction: ltr; text-align: left; font-weight: 500; letter-spacing: .02em; }
+
+/* ---------- התקדמות ---------- */
+.progress { height: 6px; background: var(--line); border-radius: var(--r-pill); overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--primary); border-radius: inherit; transition: width var(--t-med) var(--ease); }
+
+/* ---------- בורר מקטעים (segmented) ---------- */
+.segmented { display: inline-flex; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); }
+.segmented button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; cursor: pointer;
+  font-size: var(--fs-xs); font-weight: 500; color: var(--ink-700);
+}
+.segmented button[aria-pressed='true'] { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-1); }
+
+/* ---------- הודעה קצרה ---------- */
+.toast {
+  position: absolute; inset-inline: 0; margin: auto; bottom: var(--s5); width: max-content; max-width: 80%;
+  background: var(--ink-900); color: #fff; padding: 10px 16px; border-radius: var(--r-md);
+  font-size: var(--fs-sm); box-shadow: var(--shadow-3); pointer-events: none;
+  opacity: 0; transform: translateY(8px); transition: opacity var(--t-med), transform var(--t-med);
+}
+.toast.show { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

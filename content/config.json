@@ -1,0 +1,5 @@
+{
+  "_הסבר": "הגדרות כלליות. appsScriptUrl: כתובת ה-Web app של Google Apps Script (ראו README). כל עוד השדה ריק, הנתונים נשמרים רק בדפדפן של כל תלמיד, והמורה לא רואה אותם.",
+  "appsScriptUrl": "https://script.google.com/macros/s/AKfycbynjEgMaCqi3mADqi8d46Es14k9x-Osdqe5NqpcpKuLpoKEZ6gK6IRZiO0awq1zIIau9A/exec",
+  "classes": ["ח1", "ח2", "ח3", "ח4"]
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+tests/screenshots/**/*.png
+!tests/screenshots/.keep
+.DS_Store
+tests/screenshots/**/*.csv
+.env*
+*.log

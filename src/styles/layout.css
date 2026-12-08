@@ -1,0 +1,42 @@
+/* ============================================================
+   פריסת מסך הדמיה: כרטיס משימה (ימין) | במה (מרכז) | פקדים (שמאל)
+   ============================================================ */
+.app { display: grid; grid-template-rows: var(--header-h) 1fr; height: 100vh; }
+
+.app-header {
+  display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s5);
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.app-header .brand { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
+.app-header .brand-mark {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--primary);
+  display: grid; place-items: center; color: #fff;
+}
+.app-header .crumbs { color: var(--ink-500); font-size: var(--fs-sm); }
+.app-header .spacer { flex: 1; }
+.app-header .progress { width: 180px; }
+
+.sim-screen {
+  display: grid; grid-template-columns: var(--task-w) 1fr var(--controls-w);
+  gap: var(--s4); padding: var(--s4); min-height: 0;
+}
+.sim-screen.no-controls { grid-template-columns: var(--task-w) 1fr; }
+
+.task-card { overflow: auto; display: flex; flex-direction: column; }
+.task-card .task-footer { margin-top: auto; padding-top: var(--s4); display: flex; gap: var(--s2); }
+
+.stage {
+  position: relative; min-height: 0; border-radius: var(--r-lg); overflow: hidden;
+  background: var(--stage); border: 1px solid var(--line); box-shadow: inset 0 1px 0 #fff;
+}
+.stage.dark { background: var(--stage-dark); border-color: #0F1724; }
+
+.controls { display: flex; flex-direction: column; gap: var(--s3); overflow: auto; }
+.control-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s4); }
+.control-group h4 { font-size: var(--fs-xs); font-weight: 600; color: var(--ink-500); margin-bottom: var(--s3); }
+.control-group .btn { width: 100%; justify-content: flex-start; }
+.control-group .btn + .btn { margin-top: var(--s2); }
+
+@media (max-width: 1180px) {
+  :root { --task-w: 310px; --controls-w: 200px; }
+}

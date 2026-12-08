@@ -1,0 +1,35 @@
+{
+  "name": "compounds-grade8",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check-content": "node scripts/check-content.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "e2e": "node tests/e2e/builder-drag.mjs && node tests/e2e/part1.mjs && node tests/e2e/part2.mjs && node scripts/teacher-shots.mjs && node tests/e2e/codes.mjs",
+    "e2e:codes": "node tests/e2e/codes.mjs",
+    "e2e:part1": "node tests/e2e/part1.mjs",
+    "e2e:part2": "node tests/e2e/part2.mjs",
+    "e2e:teacher": "node scripts/teacher-shots.mjs"
+  },
+  "dependencies": {
+    "@fontsource/rubik": "^5.3.1",
+    "gsap": "^3.15.1",
+    "pixi.js": "^8.23.0",
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@types/qrcode": "^1.5.6",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

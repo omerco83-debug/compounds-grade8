@@ -1,0 +1,33 @@
+/* דף הטלפון: עמודה אחת, כפתורים גדולים */
+body { background: var(--canvas); }
+.phone { max-width: 520px; margin: 0 auto; padding: var(--s3) var(--s3) var(--s7); }
+.ph-head { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s1) var(--s4); }
+.brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--primary); color: #fff; display: grid; place-items: center; flex: none; }
+.brand-mark svg { width: 20px; height: 20px; }
+.ph-brand { font-weight: 600; font-size: var(--fs-sm); }
+.ph-who { display: flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--ink-500); }
+.ph-who svg { width: 15px; height: 15px; }
+.ph-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: var(--s5); }
+.ph-card h1 { font-size: var(--fs-xl); }
+.ph-big { min-height: 56px; font-size: var(--fs-md); cursor: pointer; }
+.ph-preview img { width: 100%; border-radius: var(--r-md); margin-top: var(--s4); border: 1px solid var(--line); }
+.ph-actions, .ph-rec .q-tools { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.ph-actions .btn, .ph-rec .btn { min-height: 52px; font-size: var(--fs-md); }
+.ph-note { display: flex; gap: 6px; align-items: flex-start; font-size: var(--fs-xs); color: var(--ink-500); margin: var(--s4) 0 0; }
+.ph-note svg { width: 15px; height: 15px; flex: none; margin-top: 3px; }
+.ph-done { text-align: center; padding: var(--s4) 0; }
+.ph-done-ico { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; margin: 0 auto var(--s3); }
+.ph-done-ico svg { width: 34px; height: 34px; }
+
+/* מקליט (אותו רכיב כמו במחשב) */
+.rec { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.rec .rec-start { width: 100%; }
+.rec.is-live { padding: var(--s4); background: var(--bad-050); border-radius: var(--r-md); }
+.rec.is-live .rec-stop { width: 100%; }
+.rec-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--bad); animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.rec-time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.6rem; }
+.rec-level { flex: 1; min-width: 80px; height: 10px; background: rgba(0,0,0,.08); border-radius: 5px; overflow: hidden; }
+.rec-level span { display: block; height: 100%; width: 0; background: var(--bad); transition: width 80ms; }
+.rec-min { font-size: var(--fs-sm); margin: var(--s2) 0 0; }
+.rec-review audio { width: 100%; margin-top: var(--s2); }

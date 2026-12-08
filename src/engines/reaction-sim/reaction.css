@@ -1,0 +1,45 @@
+.rx-root { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; background: radial-gradient(ellipse at 50% 45%, #FFFFFF 0%, #EEF2F7 60%, #E3E9F0 100%); }
+.rx-canvas { position: relative; min-height: 0; }
+.rx-canvas canvas { position: absolute; inset: 0; }
+
+/* כותרות האזורים: התגובה זורמת משמאל לימין, כמו ניסוח כימי */
+.rx-zone-labels {
+  position: absolute; top: 14px; left: 0; right: 0; direction: ltr;
+  display: grid; grid-template-columns: 1fr 64px 1fr; align-items: center; padding: 0 6%; pointer-events: none;
+}
+.rx-root.is-rtl .rx-zone-labels { direction: rtl; }
+.rx-zone { direction: rtl; display: grid; justify-items: center; gap: 2px; }
+.rx-zone-title { font-size: var(--fs-xs); font-weight: 600; color: var(--ink-500); }
+.rx-zone [data-el] { font-size: var(--fs-lg); font-weight: 600; }
+.rx-arrow { display: grid; place-items: center; color: var(--ink-500); }
+.rx-arrow svg { width: 40px; height: 40px; }
+
+.rx-phase {
+  position: absolute; top: 84px; inset-inline: 0; margin: auto; width: max-content;
+  background: var(--ink-900); color: #fff; border-radius: var(--r-pill); padding: 6px 16px; font-size: var(--fs-sm);
+  box-shadow: var(--shadow-2);
+}
+.rx-phase-num { opacity: .65; margin-inline-end: 6px; font-variant-numeric: tabular-nums; }
+
+/* מונה האטומים */
+.rx-counter {
+  position: absolute; bottom: 72px; inset-inline: 0; margin: auto; width: max-content; min-width: 260px;
+  display: grid; grid-template-columns: auto auto; column-gap: 18px; align-items: start;
+  background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2);
+  padding: 10px 14px; font-size: var(--fs-sm);
+}
+.rx-count { border-collapse: collapse; width: 100%; }
+.rx-count th { font-size: var(--fs-xs); color: var(--ink-500); font-weight: 600; text-align: center; padding: 2px 8px; }
+.rx-count th:first-child { text-align: start; }
+.rx-count td { padding: 4px 8px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--fs-md); }
+.rx-count td:first-child { text-align: start; font-weight: 500; font-size: var(--fs-sm); white-space: nowrap; }
+.rx-count td.is-eq { color: var(--ok); }
+.rx-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); border: 1px solid rgba(0,0,0,.25); margin-inline-end: 6px; vertical-align: -1px; }
+.rx-bondstats { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--ink-700); border-inline-start: 1px solid var(--line); padding-inline-start: 14px; align-self: stretch; align-content: center; }
+.rx-done { grid-column: 1 / -1; display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; color: var(--ok); font-size: var(--fs-xs); font-weight: 500; }
+.rx-done svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+
+.rx-controls {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--surface); border-top: 1px solid var(--line);
+}
+.rx-scrub { flex: 1; accent-color: var(--primary); direction: ltr; }

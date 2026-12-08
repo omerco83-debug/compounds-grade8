@@ -1,0 +1,52 @@
+.lab-root { position: absolute; inset: 0; overflow: hidden; }
+.lab-svg { width: 100%; height: 100%; display: block; }
+.lab-svg text { user-select: none; }
+
+.lab-magnifier { position: absolute; top: 14px; inset-inline-end: 14px; box-shadow: var(--shadow-2); }
+.lab-magnifier[aria-pressed='true'] { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* להבה מונפשת */
+.bunsen .flame-outer { transform-origin: 0 -124px; animation: flicker 0.18s infinite alternate ease-in-out; }
+.bunsen .flame-inner { transform-origin: 0 -122px; animation: flicker 0.13s infinite alternate-reverse ease-in-out; }
+.splint-flame path { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 0.15s infinite alternate; }
+.splint-ember circle:first-child { animation: ember 0.9s infinite alternate ease-in-out; transform-box: fill-box; transform-origin: center; }
+.bunsen .flame[style*="none"] path { animation: none; }
+@keyframes flicker { from { transform: scale(1, 1); } to { transform: scale(0.94, 1.06); } }
+@keyframes ember { from { opacity: .75; transform: scale(.9); } to { opacity: 1; transform: scale(1.15); } }
+
+/* זכוכית מגדלת */
+.lens { position: absolute; width: 340px; height: 340px; display: none; z-index: 5; transform-origin: center; }
+.lens.is-open { display: block; }
+.lens-ring {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 10px #3B4656, 0 0 0 12px #9AA6B5, 0 14px 40px rgba(20, 32, 50, .35);
+  background: #fff;
+}
+.lens-canvas { display: block; }
+.lens-glare { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 28% 18%, rgba(255,255,255,.28), rgba(255,255,255,0) 22%); }
+/* הכיתוב ליד העדשה (לא מתחתיה), כדי לא להסתיר את הציוד */
+.lens-caption {
+  position: absolute; top: 40px; left: calc(100% + 26px); width: 270px; text-align: start;
+  background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 8px 12px; font-size: var(--fs-sm); line-height: 1.45; box-shadow: var(--shadow-2);
+}
+.lens-caption:empty { display: none; }
+.lens-count { color: var(--ink-500); font-size: var(--fs-xs); }
+.lens-close { position: absolute; top: -6px; inset-inline-start: -6px; width: 34px; padding: 0; border-radius: 50%; }
+.lens-conn { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.lens-conn[hidden] { display: none; }
+.lens-line { position: absolute; height: 0; border-top: 2px dashed rgba(36, 87, 163, .45); transform-origin: 0 0; }
+.lens-anchor { position: absolute; width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid var(--primary); box-sizing: border-box; }
+
+/* יומן */
+.lab-journal { margin: 0; padding-inline-start: 18px; font-size: var(--fs-xs); color: var(--ink-700); display: grid; gap: 4px; max-height: 200px; overflow: auto; }
+.lab-journal time { color: var(--ink-500); font-variant-numeric: tabular-nums; margin-inline-end: 4px; }
+.lab-journal .muted { list-style: none; margin-inline-start: -18px; }
+
+.lab-root .toast { bottom: 18px; }
+
+/* תוויות בבמה */
+.lab-label { font-family: Rubik, Arial; font-size: 15px; fill: #33445C; font-weight: 500; }
+.lab-label-bg { fill: rgba(255,255,255,.9); stroke: #C3CEDB; }
+.lcd { font-family: 'Courier New', monospace; font-weight: 700; fill: #8CF5A8; }

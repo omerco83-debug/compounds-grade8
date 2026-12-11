@@ -49,7 +49,7 @@ export const sortBlock: BlockFactory<SortBlock> = (b, host, ctx) => {
   const st = ctx.store;
   const rng = ctx.rng(b.id);
   // סט אישי: מכל סוג הכרטיסים הקבועים ועוד אקראיים, עד perKind
-  const kinds: Bin[] = ['element', 'compound', 'mixture'];
+  const kinds: Bin[] = b.bins.map((x) => x.id); // הקבוצות נקבעות בתוכן (היום: יסוד ותרכובת)
   const cards: SortCard[] = rng.shuffle(kinds.flatMap((k) => {
     const all = b.cards.filter((c) => c.kind === k);
     return pickPersonal(rng, all, b.perKind, all.filter((c) => c.fixed));

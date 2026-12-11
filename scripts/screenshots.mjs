@@ -69,7 +69,7 @@ const SHOTS_B = [
   { url: 'index.html', name: 'b02-login-error', noSession: true, steps: [{ js: "document.querySelector('#name').value='נועה'; document.querySelector('[data-c=\"ח2\"]').click(); document.querySelector('form button[type=submit]').click()" }] },
   { url: 'index.html', name: 'b03-home' },
   { url: U, name: 'b04-riddle' },
-  { url: U, name: 'b05-riddle-saved', steps: [{ act: ['predict:p1-pred-riddle', 'נוצר חומר חדש. הוא לא דומה לגזים ולכן לדעתי הוא לא תערובת שלהם.'] }] },
+  { url: U, name: 'b05-riddle-saved', steps: [{ act: ['predict:p1-pred-riddle', 'נוצר חומר חדש. הוא לא דומה לגזים, ולכן לדעתי זו תרכובת.'] }] },
   { url: U, name: 'b06-review', steps: [{ open: 'p1-review' }] },
   { url: U, name: 'b07-review-wrong-reminder', steps: [{ open: 'p1-review' }, { act: ['answer:p1-rev-q1', false] }] },
   { url: U, name: 'b08-video1-locked', steps: [{ open: 'p1-video1' }] },
@@ -95,8 +95,8 @@ const SHOTS_B = [
   { url: U, name: 'b28-sort', steps: [{ open: 'p1-sort' }] },
   { url: U, name: 'b29-sort-checked-wrong', steps: [{ open: 'p1-sort' }, { act: ['sort:p1-sort-game', false] }, { act: ['sortCheck'] }] },
   { url: U, name: 'b30-my-molecule', steps: [{ open: 'p1-my-molecule' }], wait: 1200 },
-  { url: U, name: 'b31-my-molecule-voice', steps: [{ open: 'p1-my-molecule' }, { act: ['build:p1-mine'] }, { js: "document.querySelector('.task-card').scrollTop=9999" }], wait: 1500 },
-  { url: U, name: 'b32-riddle-return', steps: [{ act: ['predict:p1-pred-riddle', 'נוצר חומר חדש. הוא לא דומה לגזים ולכן לדעתי הוא לא תערובת שלהם.'] }, { open: 'p1-riddle-return' }] },
+  { url: U, name: 'b31-my-molecules', steps: [{ open: 'p1-my-molecule' }, { act: ['build:p1-mine'] }, { js: "document.querySelector('.task-card').scrollTop=9999" }], wait: 1500 },
+  { url: U, name: 'b32-riddle-return', steps: [{ act: ['predict:p1-pred-riddle', 'נוצר חומר חדש. הוא לא דומה לגזים, ולכן לדעתי זו תרכובת.'] }, { open: 'p1-riddle-return' }] },
   { url: U, name: 'b33-riddle-return-sample', steps: [{ act: ['predict:p1-pred-riddle', 'נוצר חומר חדש.'] }, { open: 'p1-riddle-return' }, { act: ['open:p1-riddle-open', 'המימן והחמצן הגיבו ונוצרו מולקולות מים. במולקולת מים יש שני אטומי מימן ואטום חמצן אחד, ולכן זה חומר חדש עם תכונות אחרות.'] }, { js: "document.querySelector('.p-main').scrollTop=520" }] },
   { url: U, name: 'b34-summary', steps: [{ open: 'p1-summary' }] },
   { url: U, name: 'b35-homework', steps: [{ open: 'p1-summary' }, { open: 'hw-detective' }] },
@@ -164,7 +164,7 @@ const HOME = { js: "location.hash = '#/home'" };
 const SHOTS_D = [
   { url: U1, name: 'd01-p1-summary-provisional', steps: [{ solve: 'p1' }, { open: 'p1-summary' }], tall: 1700 },
   { url: U1, name: 'd02-p1-summary-weak', steps: [{ solve: 'p1' }, WEAK, { open: 'p1-summary' }], tall: 1700 },
-  { url: U1, name: 'd03-p1-summary-final', steps: [{ solve: 'p1' }, WEAK, REVIEW(2, 'עבודה יפה! שים לב להבדל בין תערובת לתרכובת.'), { open: 'p1-summary' }], tall: 1700 },
+  { url: U1, name: 'd03-p1-summary-final', steps: [{ solve: 'p1' }, WEAK, REVIEW(2, 'עבודה יפה! שים לב להבדל בין יסוד לתרכובת.'), { open: 'p1-summary' }], tall: 1700 },
   { url: U1, name: 'd04-p1-summary-no-hw', steps: [{ solve: 'p1' }, { js: "for (const k of ['hw-photo', 'hw-compounds']) delete window.__unit.store.p.items[k]" }, { open: 'p1-summary' }], tall: 1700 },
   { url: U1, name: 'd05-home-p1-graded', steps: [{ solve: 'p1' }, REVIEW(3), { open: 'p1-summary' }, HOME] },
   { url: U1, name: 'd06-home-unit-grade', plain: true, steps: [{ solve: 'p1' }, { open: 'p1-summary' }, { solve: 'p2' }, { open: 'p2-summary' }, REVIEW(3), HOME] },
@@ -226,6 +226,7 @@ for (const shot of LIST.filter((s) => s.name.includes(filter) || s.url.includes(
   if (STAGE === 'stage-b' || STAGE === 'stage-c' || STAGE === 'stage-d') {
     const ctx = await (shot.plain || shot.name.includes('-lab-') ? plain : browser).newContext({ viewport: shot.mobile ? { width: 390, height: 844 } : { width: 1440, height: shot.tall ?? 900 }, deviceScaleFactor: 1, locale: 'he-IL', isMobile: !!shot.mobile });
     if (!shot.noSession) await ctx.addInitScript(() => sessionStorage.setItem('cmp8:session', JSON.stringify({ name: 'נועה לוי', cls: 'ח2' })));
+    await ctx.addInitScript(() => { if (!localStorage.getItem('cmp8:api')) localStorage.setItem('cmp8:api', 'local'); });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => { errors++; console.log(`  [${shot.name}] page error: ${e.message}`); });
     page.on('console', (m) => { if (m.type() === 'error') { errors++; console.log(`  [${shot.name}] console: ${m.text()}`); } });
@@ -241,6 +242,7 @@ for (const shot of LIST.filter((s) => s.name.includes(filter) || s.url.includes(
     await ctx.close();
     continue;
   }
+  await context.addInitScript(() => { if (!localStorage.getItem('cmp8:api')) localStorage.setItem('cmp8:api', 'local'); });
   const page = await context.newPage();
   page.on('pageerror', (e) => { errors++; console.log(`  [${shot.name}] page error: ${e.message}`); });
   page.on('console', (m) => { if (m.type() === 'error') { errors++; console.log(`  [${shot.name}] console: ${m.text()}`); } });

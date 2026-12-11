@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { parseFormula, countsOf, formulaFromCounts, formulaHTML, richText } from '../../src/chem/formula';
 import { MOLECULES, diagnose, identify, moleculeById, templateGraph, type MolGraph } from '../../src/chem/graph';
 
-const TASK_MOLECULES = ['O2', 'H2', 'N2', 'H2O', 'CO2', 'NH3', 'CH4', 'CO', 'H2O2'];
+const TASK_MOLECULES = ['O2', 'H2', 'N2', 'H2O', 'CO2', 'NH3', 'CH4', 'CO', 'H2O2', 'CH3Cl', 'CH3OH', 'C2H4', 'N2H4', 'C2H6', 'C2H5OH', 'C3H8'];
 
 describe('נוסחאות', () => {
   it('מפרק נוסחאות תקינות', () => {

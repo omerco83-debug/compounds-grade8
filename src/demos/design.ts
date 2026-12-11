@@ -80,7 +80,7 @@ main.innerHTML = `
       <ul class="checklist">
         <li><span class="cb"></span> כתבתי שנוצר חומר חדש</li>
         <li><span class="cb"></span> כתבתי שלחומר החדש יש תכונות אחרות</li>
-        <li><span class="cb"></span> השוויתי לתערובת שלפני החימום</li>
+        <li><span class="cb"></span> השוויתי לברזל ולגופרית שלפני החימום</li>
       </ul>
     </details>
   </section>
@@ -91,7 +91,6 @@ main.innerHTML = `
     <div class="row boxes">
       <figure>${particleBox([{ mol: 'O2', n: 6 }], { seed: 'el1', title: 'יסוד: חמצן' })}<figcaption>יסוד (${formulaHTML('O2')})</figcaption></figure>
       <figure>${particleBox([{ mol: 'H2O', n: 6 }], { seed: 'c1', title: 'תרכובת: מים' })}<figcaption>תרכובת (${formulaHTML('H2O')})</figcaption></figure>
-      <figure>${particleBox([{ mol: 'H2', n: 4 }, { mol: 'O2', n: 3 }], { seed: 'm1', title: 'תערובת של מימן וחמצן' })}<figcaption>תערובת של שני יסודות</figcaption></figure>
       <figure>${particleBox([{ atom: 'He', n: 9 }], { seed: 'he', title: 'יסוד: הליום' })}<figcaption>יסוד שבנוי מאטומים בודדים</figcaption></figure>
       <figure>${particleBox([{ grid: ['Na', 'Cl'], n: 20 }], { seed: 'nacl', title: 'מלח בישול' })}<figcaption>מלח בישול (${formulaHTML('NaCl')})</figcaption></figure>
     </div>

@@ -12,7 +12,7 @@ const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 // ======================================================================= ברזל + גופרית
 interface LatticeAtom { el: 'Fe' | 'S'; sx: number; sy: number; ex: number; ey: number; th: number; ph: number }
 
-/** תערובת (גרגרים נפרדים) ← תרכובת (סידור מתחלף). progress: 0..1, heat: 0..1 */
+/** לפני החימום (גרגרים נפרדים) ← תרכובת (סידור מתחלף). progress: 0..1, heat: 0..1 */
 export class IronSulfurScene implements LensScene {
   progress = 0;
   heat = 0;
@@ -74,7 +74,7 @@ export class IronSulfurScene implements LensScene {
   }
 
   caption() {
-    if (this.progress < 0.02) return '<b>תערובת:</b> גרגרים של ברזל וגרגרים של גופרית. כל יסוד נשאר בנפרד.';
+    if (this.progress < 0.02) return '<b>לפני החימום:</b> גרגרים של ברזל וגרגרים של גופרית, לא קשורים זה לזה. כל יסוד נשאר בנפרד.';
     if (this.progress > 0.98) return `<b>תרכובת: ברזל גופרי (${formulaHTML('FeS')})</b>. אטומי ברזל וגופרית מסודרים לסירוגין. אותם אטומים, בסידור חדש.`;
     return 'החימום נותן אנרגיה. האטומים מתחילים להסתדר מחדש, מלמטה למעלה.';
   }

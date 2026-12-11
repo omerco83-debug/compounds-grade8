@@ -81,7 +81,7 @@ function notebookLine(exp: ExperimentId, e: LabEvent): string | null {
     return `${READING_LABEL[String(e.what)] ?? e.what}: <bdi dir="ltr">${DIGITS2.has(String(e.what)) ? v.toFixed(2) : v.toFixed(1)} g</bdi>`;
   }
   if (e.type !== 'observation') return null;
-  if (exp === 'iron-sulfur' && e.magnet) return e.magnet === 'mixture' ? 'מגנט ליד התערובת: גרגרי הברזל נמשכו.' : 'מגנט ליד החומר השחור: לא נמשך דבר.';
+  if (exp === 'iron-sulfur' && e.magnet) return e.magnet === 'mixture' ? 'מגנט ליד הברזל והגופרית לפני החימום: גרגרי הברזל נמשכו.' : 'מגנט ליד החומר השחור: לא נמשך דבר.';
   if (exp === 'iron-sulfur' && e.heated) return 'בחימום: החומר זהר, והפך לשחור.';
   if (exp === 'electrolysis' && e.minutes) return `הזרם פעל ${e.minutes} דקות. עכשיו קרא את נפח הגז בכל מבחנה.`;
   if (exp === 'electrolysis' && e.test) {

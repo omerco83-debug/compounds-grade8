@@ -10,7 +10,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const server = await createServer({ server: { port: 5198, strictPort: true }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
-const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL' })).newPage();
+const ctx0 = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL' });
+await ctx0.addInitScript(() => { if (!localStorage.getItem('cmp8:api')) localStorage.setItem('cmp8:api', 'local'); }); // בדיקות לא נוגעות בשרת האמיתי
+const page = await ctx0.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -18,7 +20,7 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 let failed = 0;
 const ok = (cond, msg) => { console.log(cond ? '✓' : '✗', msg); if (!cond) failed++; };
 
-// סדר ההפעלה חשוב: סרטון פותח שאלות, בנייה פותחת הקלטה
+// סדר ההפעלה חשוב: סרטון פותח שאלות, ניבוי פותח את ההמשך
 const ORDER = ['predict:', 'watchVideo', 'answer:', 'match:', 'write:', 'build:', 'mf:', 'table:', 'sort:', 'sortCheck', 'fakeMedia:', 'open:', 'self:', 'cform:'];
 const rank = (n) => { const i = ORDER.findIndex((p) => n.startsWith(p)); return i < 0 ? 99 : i; };
 
@@ -62,11 +64,12 @@ try {
   await wait(500);
   ok(await page.evaluate(() => location.hash.endsWith('/hw-detective')), 'שיעורי הבית נפתחים מהסיכום');
   for (const n of ['fakeMedia:hw-photo', 'cform:hw-compounds']) { await page.evaluate((x) => window.__unit.act(x), n); await wait(300); }
-  const st = await page.evaluate(() => { const p = window.__unit.store.p; return { photo: p.items['hw-photo']?.final, form: p.items['hw-compounds']?.correct, finished: !!p.parts.p1.finishedAt, preds: Object.keys(p.predictions).length, personal: Object.keys(p.personal).length, voice: (p.media['p1-voice'] ?? []).length }; });
+  const st = await page.evaluate(() => { const p = window.__unit.store.p; return { photo: p.items['hw-photo']?.final, form: p.items['hw-compounds']?.correct, finished: !!p.parts.p1.finishedAt, preds: Object.keys(p.predictions).length, personal: Object.keys(p.personal).length, mine: p.personal['p1-mine'], mineItem: p.items['p1-mine'] }; });
   ok(st.photo && st.form === true, 'צילום וטופס התרכובות נשמרו');
   ok(st.finished, 'החלק מסומן כגמור');
   ok(st.preds >= 1, 'הניבוי נשמר עם חותמת זמן');
-  ok(st.voice === 1, 'ההקלטה נרשמה');
+  ok(Array.isArray(st.mine) && st.mine.length === 3, `שלוש מולקולות אישיות: ${(st.mine ?? []).join(', ')}`);
+  ok(st.mineItem?.final && st.mineItem?.correct === true, 'המולקולות האישיות נבנו ונבדקו אוטומטית');
   ok(st.personal >= 5, `נשמרו ${st.personal} סטים אישיים`);
   await page.click('[data-el=next]');
   await page.waitForSelector('.home');

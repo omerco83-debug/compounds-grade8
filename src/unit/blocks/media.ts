@@ -425,7 +425,7 @@ export const summaryBlock: BlockFactory<SummaryBlock> = (b, host, ctx) => {
   st.log('grade', { part: part.id, grade: g.grade, status: g.status, auto: g.auto, teacher: g.teacher });
   el.innerHTML = `
     <h2>${rt(b.title)}</h2>
-    <p>כל התשובות שלך נשמרו. התשובות הפתוחות, הציורים וההקלטות יגיעו למורה לבדיקה.</p>
+    <p>כל התשובות שלך נשמרו. התשובות הפתוחות, הציורים והצילומים יגיעו למורה לבדיקה.</p>
     ${gradeSummaryHTML(part, g)}
     <h3 class="sum-head">המסכים בחלק</h3>
     <ul class="sum-list">${rows}</ul>

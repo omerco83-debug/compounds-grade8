@@ -25,7 +25,25 @@ export class RemoteSource implements TeacherSource {
   constructor(url: string, private token: string, send?: Transport) { this.send = send ?? fetchTransport(url); }
 
   async check() { await this.send({ op: 'ping', token: this.token }, 15000); }
-  async list() { return (await this.send({ op: 'all', token: this.token }, 120000)).students as Progress[]; }
+  /** כל התלמידים, בעמודים של 15 שנטענים עד 5 במקביל (קריאה אחת של 120 קבצים לוקחת יותר מדי זמן) */
+  async list() {
+    const PAGE = 15;
+    const first = await this.send({ op: 'all', token: this.token, offset: 0, limit: PAGE }, 120000);
+    const out = [...(first.students as Progress[])];
+    const total: number = first.total ?? out.length;
+    const offsets: number[] = [];
+    for (let o = PAGE; o < total; o += PAGE) offsets.push(o);
+    const pages: Progress[][] = new Array(offsets.length);
+    let next = 0;
+    const worker = async () => {
+      while (next < offsets.length) {
+        const i = next++;
+        pages[i] = (await this.send({ op: 'all', token: this.token, offset: offsets[i], limit: PAGE }, 120000)).students as Progress[];
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(5, offsets.length) }, worker));
+    return out.concat(...pages);
+  }
   async saveReview(key: string, review: Review) { await this.send({ op: 'review', token: this.token, key, review }, 30000); }
   async media(key: string, taskId: string) { return (await this.send({ op: 'listMedia', token: this.token, key, taskId }, 20000)).records as MediaRecord[]; }
   async roster() { return (await this.send({ op: 'rosterGet', token: this.token }, 30000)).roster as RosterRow[]; }

@@ -27,15 +27,6 @@
       "start": 0
     },
     {
-      "id": "slot-compound-mixture",
-      "part": "p1",
-      "screen": "p1-sort",
-      "title": "סרטון נוסף: יסוד, תרכובת ותערובת",
-      "purpose": "סרטון שמשווה בין יסוד, תרכובת ותערובת בעזרת איורים של חלקיקים.",
-      "url": "",
-      "start": 0
-    },
-    {
       "id": "slot-electrolysis",
       "part": "p2",
       "screen": "p2-lab-el",

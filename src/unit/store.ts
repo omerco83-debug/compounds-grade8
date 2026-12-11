@@ -12,13 +12,23 @@ export class Store {
   private events: UnitEvent[] = [];
   private timer = 0;
   private listeners = new Set<() => void>();
+  /** ההתקדמות הוחלפה במיזוג עם השרת: לא שומרים יותר מהעותק הזה, והדף נטען מחדש */
+  private replaced = false;
   currentScreen = '';
 
   constructor(p: Progress, adapter = getAdapter()) {
     this.p = p;
     this.adapter = adapter;
-    window.addEventListener('pagehide', () => this.flush());
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.flush(); });
+    window.addEventListener('pagehide', () => this.flush(true, true));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.flush(true); });
+    // בשרת הייתה התקדמות אחרת של התלמיד (למשל התחיל במחשב שלא הצליח לטעון): ממשיכים מהמיזוג
+    (adapter as { onReplaced?: (f: (k: string, p: Progress) => void) => void }).onReplaced?.((k, merged) => {
+      if (k !== this.p.student.key || this.replaced) return;
+      this.replaced = true;
+      this.p = merged;
+      clearTimeout(this.timer);
+      location.reload();
+    });
     // בדיקת המורה מגיעה מהשרת (בתשובה לשמירה): מעדכנים בלי לשמור שוב
     (adapter as { onReview?: (f: (k: string, r: Progress['review'] | null) => void) => void }).onReview?.((k, r) => {
       if (k !== this.p.student.key) return;
@@ -118,15 +128,21 @@ export class Store {
   save() {
     this.p.updatedAt = Date.now();
     clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => this.flush(), SAVE_DELAY);
+    this.timer = window.setTimeout(() => this.flush(false), SAVE_DELAY);
     this.listeners.forEach((f) => f());
   }
 
-  async flush() {
+  /**
+   * שמירה במחשב ובתור. urgent: לשלוח לשרת עכשיו (סיום חלק, יציאה, מעבר לכרטיסייה אחרת),
+   * אחרת השליחה מתאחדת עם השמירות הבאות ויוצאת תוך כמה שניות. unloading: הדף נסגר
+   */
+  async flush(urgent = true, unloading = false) {
+    if (this.replaced) return;
     clearTimeout(this.timer);
     this.tickScreen();
     const ev = this.events.splice(0);
     await Promise.all([this.adapter.saveProgress(this.p), this.adapter.appendEvents(this.key, ev)]);
+    if (urgent) await (this.adapter as { syncNow?: (u?: boolean) => Promise<boolean> }).syncNow?.(unloading);
   }
 
   get adapterRef() { return this.adapter; }

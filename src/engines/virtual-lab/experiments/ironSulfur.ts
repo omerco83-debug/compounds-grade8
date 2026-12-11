@@ -1,6 +1,6 @@
 /**
  * ניסוי: ברזל + גופרית.
- * תערובת → מגנט מפריד את הברזל. חימום → ברזל גופרי (שחור) → המגנט לא מושך.
+ * לפני החימום → מגנט מפריד את הברזל. חימום → ברזל גופרי (שחור) → המגנט לא מושך.
  * params: feMass, sMass (גרם, אישי לכל תלמיד). מסת התוצר = סכום המסות (חוק שימור החומר).
  */
 import gsap from 'gsap';
@@ -56,8 +56,8 @@ export class IronSulfurExperiment extends Experiment {
       case 'start': return [{ id: 'weighFe', label: 'שקול ברזל', icon: 'flask', primary: true }];
       case 'fe': return [{ id: 'weighS', label: 'שקול גופרית', icon: 'flask', primary: true }];
       case 'fe+s': return [{ id: 'mix', label: 'ערבב', primary: true }];
-      case 'mixed': return [{ id: 'magnetMixture', label: 'קרב מגנט לתערובת', icon: 'magnet', primary: true }, { id: 'heat', label: 'העבר למבחנה וחמם', icon: 'flame' }];
-      case 'magnetMixture': return [{ id: 'returnFilings', label: 'החזר את הברזל לתערובת', icon: 'replay', primary: true }];
+      case 'mixed': return [{ id: 'magnetMixture', label: 'קרב מגנט לאבקה', icon: 'magnet', primary: true }, { id: 'heat', label: 'העבר למבחנה וחמם', icon: 'flame' }];
+      case 'magnetMixture': return [{ id: 'returnFilings', label: 'החזר את הברזל לגופרית', icon: 'replay', primary: true }];
       case 'mixedTested': return [{ id: 'heat', label: 'העבר למבחנה וחמם', icon: 'flame', primary: true }];
       case 'heated': return [{ id: 'cool', label: 'קרר והוצא את התוצר', primary: true }];
       case 'product': return [{ id: 'magnetCompound', label: 'קרב מגנט לתוצר', icon: 'magnet', primary: true }, { id: 'weighProduct', label: 'שקול את התוצר', icon: 'flask' }];

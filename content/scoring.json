@@ -13,9 +13,8 @@
   "scoreOnlyTypes": ["match"],
   "_itemWeights": "משקל של משימה מסוימת (ברירת מחדל 1). למשל משימה חשובה במיוחד = 2",
   "itemWeights": {
-    "p1-mine": 2,
+    "p1-mine": 3,
     "p1-riddle-open": 2,
-    "p1-voice": 2,
     "p2-draw-task": 2,
     "p2-exit-open": 2
   },

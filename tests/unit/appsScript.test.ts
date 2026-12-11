@@ -77,4 +77,78 @@ describe('Code.gs', () => {
     expect(p.updatedAt).toBe(2000);
     expect(p.review).toEqual(review);
   });
+
+  it('sync: בקשה אחת שומרת התקדמות ואירועים, ומחזירה את בדיקת המורה', () => {
+    const key = 'ח1|דנה כהן';
+    const p = progress('ח1', 'דנה כהן', { createdAt: 5, updatedAt: 1000 });
+    expect(post({ op: 'sync', key, progress: p, events: [{ t: 1, type: 'a' }] })).toEqual({ ok: true, review: null });
+    post({ op: 'sync', key, events: [{ t: 2, type: 'b' }, { t: 3, type: 'c' }] });
+    const evFile = [...S.G.files.values()].find((f: any) => f.name === 'ח1_דנה כהן.jsonl');
+    expect(evFile.content.trim().split('\n').map((l: string) => JSON.parse(l).type)).toEqual(['a', 'b', 'c']);
+    const review = { items: { x: { points: 2, at: 1 } }, parts: {} };
+    post({ op: 'review', token: token(), key, review });
+    expect(post({ op: 'sync', key, progress: { ...p, updatedAt: 2000 } }).review).toEqual(review);
+    // בלי התקדמות לא מחזירים review בכלל, כדי שהדפדפן לא ימחק את מה שיש לו
+    expect('review' in post({ op: 'sync', key, events: [] })).toBe(false);
+    expect(post({ op: 'all', token: token() }).students[0].review).toEqual(review);
+    expect(post({ op: 'load', key }).progress.review).toEqual(review);
+  });
+
+  it('sync: אי אפשר לשמור תלמיד אחר עם הקוד שלך', () => {
+    const r = post({ op: 'rosterSet', token: token(), cls: 'ח1', names: ['דנה כהן', 'יוסי לוי'] }).roster;
+    const yossi = r.find((x: any) => x.name === 'יוסי לוי');
+    expect(post({ op: 'sync', key: yossi.key, code: yossi.code, progress: progress('ח1', 'דנה כהן') }).error).toBe('key-mismatch');
+    expect(post({ op: 'sync', key: 'ח1|דנה כהן', code: yossi.code, progress: progress('ח1', 'דנה כהן') }).error).toBe('bad-code');
+  });
+
+  it('התקדמות שהתחילה במחשב אחר לא דורסת את מה שבשרת', () => {
+    const key = 'ח1|דנה כהן';
+    post({ op: 'sync', key, progress: progress('ח1', 'דנה כהן', { createdAt: 100, updatedAt: 1000, screens: { s1: { done: true } } }) });
+    const res = post({ op: 'sync', key, progress: progress('ח1', 'דנה כהן', { createdAt: 900, updatedAt: 5000 }) });
+    expect(res.conflict.createdAt).toBe(100);
+    expect(res.conflict.screens.s1.done).toBe(true);
+    expect(post({ op: 'load', key }).progress.updatedAt).toBe(1000);
+  });
+
+  it('מאה ועשרים תלמידים: כל אחד בשורה ובקובץ משלו, והשורה מתעדכנת כשמשהו השתנה', () => {
+    for (let i = 0; i < 120; i++) {
+      const name = 'תלמיד ' + i;
+      post({ op: 'sync', key: 'ח3|' + name, progress: progress('ח3', name, { createdAt: 1, updatedAt: 10 }), events: [{ t: 1, type: 'x' }] });
+    }
+    expect(S.sheet('students').data).toHaveLength(121);
+    expect(post({ op: 'all', token: token() }).students).toHaveLength(120);
+    const row = () => S.sheet('students').data.find((r: any[]) => r[0] === 'ח3|תלמיד 7');
+    post({ op: 'sync', key: 'ח3|תלמיד 7', progress: progress('ח3', 'תלמיד 7', { createdAt: 1, updatedAt: 20, screens: { a: { done: true } } }) });
+    expect(row()[7]).toBe(1);
+    expect(post({ op: 'load', key: 'ח3|תלמיד 7' }).progress.updatedAt).toBe(20);
+  });
+
+  it('ניקוי בדיקת עומס מוחק רק את הכיתה "בדיקת עומס"', () => {
+    post({ op: 'sync', key: 'בדיקת עומס|א', progress: progress('בדיקת עומס', 'א'), events: [{ t: 1, type: 'x' }] });
+    post({ op: 'sync', key: 'ח1|ב', progress: progress('ח1', 'ב') });
+    S.G.cleanupLoadTest();
+    expect(S.sheet('students').data.map((r: any[]) => r[0])).toEqual(['key', 'ח1|ב']);
+    expect(post({ op: 'load', key: 'בדיקת עומס|א' }).progress).toBeNull();
+    expect(post({ op: 'load', key: 'ח1|ב' }).progress).not.toBeNull();
+  });
+});
+
+describe('Code.gs: לוח הבקרה מהיר', () => {
+  it('עמודים: offset ו-limit, עם סך הכול', () => {
+    for (let i = 0; i < 40; i++) post({ op: 'sync', key: 'ח4|ת' + i, progress: progress('ח4', 'ת' + i, { createdAt: 1, updatedAt: 5 }) });
+    const p1 = post({ op: 'all', token: token(), offset: 0, limit: 15 });
+    const p3 = post({ op: 'all', token: token(), offset: 30, limit: 15 });
+    expect(p1.total).toBe(40);
+    expect(p1.students).toHaveLength(15);
+    expect(p3.students).toHaveLength(10);
+  });
+
+  it('לוח הבקרה קורא מהמטמון, ובלי מטמון מהדרייב', () => {
+    post({ op: 'sync', key: 'ח4|דן', progress: progress('ח4', 'דן', { createdAt: 1, updatedAt: 5, screens: { a: { done: true } } }) });
+    expect(!!S.G.CacheService.getScriptCache().get('p:ח4|דן')).toBe(true);
+    S.G.CacheService.getScriptCache().remove('p:ח4|דן');
+    const all = post({ op: 'all', token: token() });
+    expect(all.students[0].screens.a.done).toBe(true);
+    expect(!!S.G.CacheService.getScriptCache().get('p:ח4|דן')).toBe(true); // נשמר שוב במטמון
+  });
 });

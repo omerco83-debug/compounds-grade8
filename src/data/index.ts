@@ -2,7 +2,7 @@
  * בחירת האחסון לפי content/config.json:
  * - יש appsScriptUrl: שמירה בגיליון ובדרייב של המורה (RemoteAdapter), עם עותק מקומי ותור כשאין רשת.
  * - אין: שמירה בדפדפן בלבד (LocalAdapter). מתאים לבדיקות ולתצוגה מקדימה.
- * לבדיקות אפשר לעקוף את הכתובת ב-localStorage (cmp8:api).
+ * לבדיקות אפשר לעקוף את הכתובת ב-localStorage (cmp8:api). הערך local: שמירה בדפדפן בלבד, בלי שרת.
  */
 import type { DataAdapter } from './adapter';
 import { LocalAdapter } from './localAdapter';
@@ -14,6 +14,7 @@ let adapter: DataAdapter | null = null;
 export function apiUrl(): string {
   let override = '';
   try { override = localStorage.getItem('cmp8:api') ?? ''; } catch { /* אין גישה לאחסון */ }
+  if (override === 'local') return '';
   return override || (config as { appsScriptUrl?: string }).appsScriptUrl || '';
 }
 

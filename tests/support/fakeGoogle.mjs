@@ -17,6 +17,7 @@ function fakeGoogle() {
       name, data: [],
       setName(x) { this.name = x; }, setFrozenRows() {}, setRightToLeft() {},
       appendRow(r) { this.data.push([...r]); },
+      deleteRow(i) { this.data.splice(i - 1, 1); },
       getLastRow() { return this.data.length; },
       getDataRange() { return { getValues: () => sh.data.map((r) => [...r]) }; },
       getRange(row, col, nr = 1, nc = 1) {
@@ -40,7 +41,7 @@ function fakeGoogle() {
   const makeFile = (name, content, mime = 'application/octet-stream') => {
     const f = {
       id: id(), name, content, mime, getId() { return this.id; }, getUrl: () => 'url', moveTo() {}, getSize() { return this.content.length; },
-      setContent(c) { this.content = c; },
+      setContent(c) { this.content = c; }, setTrashed(t) { this.trashed = t; },
       getBlob() { return { getDataAsString: () => f.content, getContentType: () => f.mime, getBytes: () => [] }; },
     };
     files.set(f.id, f); return f;
@@ -51,14 +52,15 @@ function fakeGoogle() {
       id: id(), name, getId() { return this.id; }, getUrl: () => 'url',
       createFolder(nm) { const k = makeFolder(nm); kids.push(k); return k; },
       getFoldersByName(nm) { const hit = kids.filter((k) => k.name === nm); let i = 0; return { hasNext: () => i < hit.length, next: () => hit[i++] }; },
-      createFile(a, content, mime) { return typeof a === 'string' ? makeFile(a, content, mime) : makeFile(a.name, a.data, a.mime); },
+      createFile(a, content, mime) { const f = typeof a === 'string' ? makeFile(a, content, mime) : makeFile(a.name, a.data, a.mime); kids.push(f); return f; },
+      getFilesByName(nm) { const hit = kids.filter((k) => k.name === nm && k.setContent && !k.trashed); let i = 0; return { hasNext: () => i < hit.length, next: () => hit[i++] }; },
     };
     files.set(fo.id, fo); return fo;
   };
 
   return {
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v) }) },
-    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => cache.set(k, v), remove: (k) => cache.delete(k) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v), getProperties: () => Object.fromEntries(props) }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => cache.set(k, v), remove: (k) => cache.delete(k), getAll: (ks) => Object.fromEntries(ks.filter((k) => cache.has(k)).map((k) => [k, cache.get(k)])) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ s, setMimeType() { return this; } }) },
     SpreadsheetApp: { create: () => { ss.list.push(makeSheet('Sheet1')); return ss; }, openById: () => ss },
@@ -68,7 +70,7 @@ function fakeGoogle() {
       newBlob: (data, mime, name) => ({ data, mime, name }),
     },
     Logger: { log() {} },
-    props, cache, ss,
+    props, cache, ss, files,
   };
 }
 

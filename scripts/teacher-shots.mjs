@@ -17,6 +17,7 @@ await server.listen();
 // בלי SwiftShader: בדפדפן הזה הציור נתקע אחרי ניסויי החימום
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL' });
+await ctx.addInitScript(() => { if (!localStorage.getItem('cmp8:api')) localStorage.setItem('cmp8:api', 'local'); }); // בדיקות לא נוגעות בשרת האמיתי
 await ctx.addInitScript(() => { if (!sessionStorage.getItem('cmp8:session')) sessionStorage.setItem('cmp8:session', JSON.stringify({ name: 'נועה לוי', cls: 'ח2' })); });
 const page = await ctx.newPage();
 const errors = [];
@@ -145,10 +146,10 @@ try {
   await page.selectOption('#task', 'p2-draw-task');
   await wait(400);
   await shot('e07-review-drawing');
-  await page.selectOption('#task', 'p1-voice');
+  await page.selectOption('#task', 'p2-exit-open');
   await page.uncheck('#only');
   await wait(800);
-  await shot('e08-review-voice');
+  await shot('e08-review-exit');
   await page.click('[data-tab="flags"]');
   const nf = await page.locator('.t-flag-row').count();
   ok(nf >= 3, `סימוני חשד: ${nf} תלמידים`);

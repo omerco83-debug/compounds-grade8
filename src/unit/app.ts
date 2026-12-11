@@ -14,7 +14,7 @@ import { h } from './ui';
 import { icon } from '../ui/icons';
 import part1Json from '../../content/part1.json';
 import part2Json from '../../content/part2.json';
-import { getAdapter, setCode, studentKey, RemoteAdapter } from '../data';
+import { getAdapter, setCode, studentKey, RemoteAdapter, LocalAdapter } from '../data';
 
 const PARTS: PartContent[] = [part1Json as unknown as PartContent, part2Json as unknown as PartContent];
 // לבדיקות ולצילומים: סדר המסכים בכל חלק (בלי מסך הסיכום), ואחריהם שיעורי הבית
@@ -43,7 +43,8 @@ function readSession(): { name: string; cls: string } | null {
 }
 
 async function signIn(name: string, cls: string) {
-  const r = await Store.open(name, cls);
+  // תצוגת מורה לא נשמרת בשרת, כדי שלא תופיע כתלמיד בלוח הבקרה
+  const r = await Store.open(name, cls, preview ? new LocalAdapter() : getAdapter());
   store = r.store;
   if (!preview) sessionStorage.setItem(SESSION, JSON.stringify({ name: store.p.student.name, cls }));
   (window as any).__unit = Object.assign((window as any).__unit ?? {}, { store });
@@ -203,7 +204,8 @@ function showHome() {
   root.querySelectorAll<HTMLButtonElement>('[data-part]').forEach((b) => b.addEventListener('click', () => openPart(PARTS.find((p) => p.id === b.dataset.part)!)));
   root.querySelector('[data-hw]')?.addEventListener('click', () => openPart(p1, hw!.id));
   root.querySelector('[data-logout]')!.addEventListener('click', async () => {
-    await store?.flush();
+    // שולחים לשרת לפני היציאה, אבל לא מחכים יותר מכמה שניות (מה שלא נשלח נשאר בתור ויישלח בהמשך)
+    await Promise.race([store?.flush(), new Promise((r) => setTimeout(r, 6000))]);
     sessionStorage.removeItem(SESSION);
     setCode('');
     store = null;

@@ -85,8 +85,10 @@ try {
   await login('דנה כהן', 'ח1', codes['דנה כהן']);
   await s.waitForSelector('.home-main', { timeout: 10000 });
   ok(true, 'קוד נכון: נכנסים למסך הבית');
-  await wait(2500);
-  ok(rows('students').some((r) => r[0] === 'ח1|דנה כהן'), 'ההתקדמות נשמרה בשרת');
+  // השליחה לא מיידית: בקשה אחת מאוחדת אחרי 25 עד 40 שניות
+  const t0 = Date.now();
+  while (Date.now() - t0 < 45000 && !rows('students').some((r) => r[0] === 'ח1|דנה כהן')) await wait(500);
+  ok(rows('students').some((r) => r[0] === 'ח1|דנה כהן'), `ההתקדמות נשמרה בשרת בשליחה המתוזמנת (אחרי ${Math.round((Date.now() - t0) / 1000)} שניות)`);
   const before = rows('students').length;
 
   // כיתה בלי רשימה: נכנסים בלי קוד
@@ -127,6 +129,8 @@ try {
   const newCode = rows('roster').find((r) => r[1] === 'יוסי לוי')[2];
   ok(String(newCode) !== codes['יוסי לוי'], 'קוד חדש ליוסי');
   await shot(t, 'f05-codes-table', { fullPage: true });
+  const t1 = Date.now();
+  while (Date.now() - t1 < 45000 && rows('students').length < before + 1) await wait(500);
   ok(rows('students').length === before + 1, 'שני תלמידים בגיליון');
 } catch (e) {
   failed++;

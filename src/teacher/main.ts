@@ -529,7 +529,7 @@ function tabExport(main: HTMLElement, vis: Progress[]) {
     <article class="card"><h3>${icon('table')} ציונים</h3><p class="muted">שורה לכל תלמיד: ציון וסטטוס לכל חלק, ציון היחידה והערות. נפתח ישירות ב-Excel וב-Google Sheets.</p><button type="button" class="btn btn-primary" data-x="grades">${icon('download')} הורדת ציונים (CSV)</button></article>
     <article class="card"><h3>${icon('book')} כל הנתונים</h3><p class="muted">שורה לכל תלמיד ומשימה: ניסיונות, רמזים, תשובות, תפיסות שגויות, זמנים ובדיקת המורה.</p><button type="button" class="btn btn-secondary" data-x="items">${icon('download')} הורדת כל הנתונים (CSV)</button></article>
     <article class="card"><h3>${icon('computer')} גיבוי מלא</h3><p class="muted">קובץ JSON עם כל ההתקדמות של כל תלמיד, כפי שנשמרה.</p><button type="button" class="btn btn-ghost" data-x="json">${icon('download')} הורדת גיבוי (JSON)</button></article>
-  </div><p class="muted">${vis.length} תלמידים${cls === 'all' ? ' מכל הכיתות' : ` מכיתה ${cls}`}. יומן האירועים המלא נמצא בגיליון Google Sheets, בלשונית events.</p>`;
+  </div><p class="muted">${vis.length} תלמידים${cls === 'all' ? ' מכל הכיתות' : ` מכיתה ${cls}`}. יומן האירועים המלא של כל תלמיד נמצא בדרייב, בתיקייה events.</p>`;
   main.querySelector('[data-x=grades]')!.addEventListener('click', () => download(`ציונים-${who}-${stamp()}.csv`, gradesCsv(vis)));
   main.querySelector('[data-x=items]')!.addEventListener('click', () => download(`נתונים-${who}-${stamp()}.csv`, itemsCsv(vis)));
   main.querySelector('[data-x=json]')!.addEventListener('click', () => download(`גיבוי-${who}-${stamp()}.json`, JSON.stringify(vis, null, 1), 'application/json'));

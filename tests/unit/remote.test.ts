@@ -10,7 +10,9 @@ const mem = new Map<string, string>();
 };
 (globalThis as any).window = Object.assign(globalThis, { addEventListener: () => {} });
 
-const { RemoteAdapter } = await import('../../src/data/remoteAdapter');
+const { RemoteAdapter: RA, mergeProgress } = await import('../../src/data/remoteAdapter');
+// בבדיקות: בלי המתנות אמיתיות
+class RemoteAdapter extends RA { constructor(send: any, local: any) { super(send, local, { syncDelay: 60000, syncJitter: 0, retryGap: 0 }); } }
 const { setCode } = await import('../../src/data/auth');
 
 /** אחסון מקומי מזויף בזיכרון */
@@ -28,11 +30,17 @@ class FakeLocal {
 
 /** שרת מזויף: אפשר לנתק אותו */
 function fakeServer() {
-  const s = { online: true, calls: [] as any[], stored: new Map<string, Progress>(), review: null as any };
+  const s = { online: true, calls: [] as any[], stored: new Map<string, Progress>(), review: null as any, events: [] as any[] };
   const send = async (body: any) => {
     if (!s.online) throw new Error('offline');
     s.calls.push(body);
-    if (body.op === 'save') { const p = structuredClone(body.progress); if (s.review) p.review = s.review; s.stored.set(p.student.key, p); return { ok: true, review: s.review }; }
+    if (body.op === 'sync') {
+      if (body.events?.length) s.events.push(...body.events.map((e: any) => [body.key, e.type]));
+      if (!body.progress) return { ok: true };
+      const old = s.stored.get(body.key);
+      if (old && old.createdAt !== body.progress.createdAt) return { ok: true, review: s.review, conflict: old };
+      const p = structuredClone(body.progress); if (s.review) p.review = s.review; s.stored.set(p.student.key, p); return { ok: true, review: s.review };
+    }
     if (body.op === 'load') return { ok: true, progress: s.stored.get(body.key) ?? null };
     if (body.op === 'listMedia') return { ok: true, records: [] };
     return { ok: true };
@@ -74,7 +82,9 @@ describe('אחסון מרוחק עם תור', () => {
     s.online = true;
     expect(await a.flush()).toBe(true);
     expect(s.stored.get('ח1|דנה')!.updatedAt).toBe(2);
-    expect(s.calls.find((c) => c.op === 'events').events.map((e: any) => e.type)).toEqual(['a', 'b']);
+    // בקשה אחת: ההתקדמות והאירועים יחד
+    expect(s.calls.filter((c) => c.op === 'sync')).toHaveLength(1);
+    expect(s.events.map((e: any) => e[1])).toEqual(['a', 'b']);
   });
 
   it('טעינה: לוקחים את הגרסה החדשה יותר; בדיקת המורה תמיד מהשרת', async () => {
@@ -131,8 +141,7 @@ describe('אחסון מרוחק עם תור', () => {
     await a.appendEvents('ח1|יוסי', [{ t: 2, type: 'b' }]);
     s.online = true;
     await a.flush();
-    expect(s.calls.find((c) => c.op === 'save').code).toBe('1234');
-    expect(s.calls.filter((c) => c.op === 'events').map((c) => [c.key, c.code])).toEqual([['ח1|דנה', '1234'], ['ח1|יוסי', '5678']]);
+    expect(s.calls.filter((c) => c.op === 'sync').map((c) => [c.key, c.code, !!c.progress, c.events.length])).toEqual([['ח1|דנה', '1234', true, 1], ['ח1|יוסי', '5678', false, 1]]);
     setCode('');
   });
 
@@ -172,5 +181,68 @@ describe('אחסון מרוחק עם תור', () => {
     expect(atob(call.data)).toBe('abc');
     s.online = false;
     await expect(a.uploadMedia(up)).rejects.toThrow();
+  });
+
+  it('לא שולחים בכל הקשה: שמירות ואירועים מתאחדים לבקשה אחת', async () => {
+    const { s, send } = fakeServer();
+    const a = new RemoteAdapter(send, new FakeLocal() as any);
+    for (let i = 1; i <= 30; i++) { await a.saveProgress(prog(i)); await a.appendEvents('ח1|דנה', [{ t: i, type: 'e' + i }]); }
+    expect(s.calls).toHaveLength(0); // עוד לא הגיע הזמן
+    await a.syncNow();
+    expect(s.calls).toHaveLength(1);
+    expect(s.calls[0].progress.updatedAt).toBe(30);
+    expect(s.calls[0].events).toHaveLength(30);
+  });
+
+  it('שמירה שמגיעה בזמן שליחה לא הולכת לאיבוד', async () => {
+    const { s, send } = fakeServer();
+    let release!: () => void;
+    const slow = async (b: any) => { if (b.op === 'sync' && !release) await new Promise<void>((r) => (release = r)); return send(b); };
+    const local = new FakeLocal();
+    const a = new RemoteAdapter(slow, local as any);
+    await a.saveProgress(prog(1));
+    const first = a.syncNow();
+    await new Promise((r) => setTimeout(r, 5));
+    await a.saveProgress(prog(2)); // בזמן שהשליחה הראשונה עוד באוויר
+    release();
+    await first;
+    await a.syncNow();
+    expect(s.stored.get('ח1|דנה')!.updatedAt).toBe(2);
+  });
+
+  it('שרת עמוס: ניסיון חוזר, ושום דבר לא נאבד', async () => {
+    const { s, send } = fakeServer();
+    let fails = 3;
+    const flaky = async (b: any) => { if (fails-- > 0) throw new Error('http 429'); return send(b); };
+    const a = new RemoteAdapter(flaky, new FakeLocal() as any);
+    await a.saveProgress(prog(4));
+    await a.appendEvents('ח1|דנה', [{ t: 1, type: 'x' }]);
+    for (let i = 0; i < 4 && !(await a.syncNow()); i++);
+    expect(s.stored.get('ח1|דנה')!.updatedAt).toBe(4);
+    expect(s.events).toEqual([['ח1|דנה', 'x']]);
+    expect(JSON.parse(mem.get('cmp8:queue')!)).toEqual([]);
+  });
+
+  it('התחיל מחדש במחשב שלא הצליח לטעון: לא דורסים את השרת, ממזגים', async () => {
+    const { s, send } = fakeServer();
+    s.stored.set('ח1|דנה', prog(100, { createdAt: 1, screens: { s1: { done: true } as any }, personal: { lab: 7 } }));
+    const local = new FakeLocal();
+    const a = new RemoteAdapter(send, local as any);
+    const replaced: any[] = [];
+    a.onReplaced((k, p) => replaced.push([k, p]));
+    await a.saveProgress(prog(200, { createdAt: 50, screens: { s9: { done: true } as any }, personal: { lab: 3 } }));
+    await a.syncNow();
+    expect(replaced).toHaveLength(1);
+    const st = s.stored.get('ח1|דנה')!;
+    expect(st.createdAt).toBe(1);
+    expect(Object.keys(st.screens).sort()).toEqual(['s1', 's9']);
+    expect(st.personal.lab).toBe(7); // הנתונים האישיים מהשרת נשמרים
+  });
+
+  it('מיזוג: במשימה שקיימת בשניהם נשאר מה שהושלם', () => {
+    const server = prog(1, { items: { q: { final: false, attempts: 1 } as any } });
+    const here = prog(2, { items: { q: { final: true, attempts: 2 } as any } });
+    expect((mergeProgress(server, here).items.q as any).final).toBe(true);
+    expect((mergeProgress(here, server).items.q as any).final).toBe(true);
   });
 });

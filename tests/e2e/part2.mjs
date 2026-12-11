@@ -13,7 +13,9 @@ setTimeout(() => { console.log('✗ הבדיקה נתקעה (יותר מ-5 דק�
 const server = await createServer({ server: { port: 5197, strictPort: true }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
-const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL' })).newPage();
+const ctx0 = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL' });
+await ctx0.addInitScript(() => { if (!localStorage.getItem('cmp8:api')) localStorage.setItem('cmp8:api', 'local'); }); // בדיקות לא נוגעות בשרת האמיתי
+const page = await ctx0.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

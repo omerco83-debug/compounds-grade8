@@ -16,6 +16,8 @@ const URL = JSON.parse(readFileSync('content/config.json', 'utf8')).appsScriptUr
 const N = Number(process.argv[2] ?? 120);
 const MINUTES = Number(process.argv[3] ?? 4);
 const CLS = 'בדיקת עומס';
+// שמות חדשים בכל ריצה: כל התלמידים "חדשים", כמו בשיעור הראשון (המקרה הכבד ביותר לשרת)
+const RUN = Date.now().toString(36).slice(-4);
 const RETRY = [3000, 8000, 20000, 45000];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -73,7 +75,7 @@ async function sendWithRetry(body) {
 }
 
 async function student(i, endAt) {
-  const name = 'תלמיד ' + String(i + 1).padStart(3, '0');
+  const name = `תלמיד ${RUN}-${String(i + 1).padStart(3, '0')}`;
   const key = `${CLS}|${name}`;
   await sleep(rnd(0, 10000)); // כולם נכנסים בתוך 10 שניות
   for (let a = 0; a < 2; a++) { try { await post({ op: 'login', key, code: '' }, 15000); break; } catch { await sleep(rnd(1500, 3000)); } }
@@ -99,7 +101,7 @@ const sec = (ms) => (ms / 1000).toFixed(1);
 console.log(`בדיקת עומס: ${N} תלמידים, ${MINUTES} דקות, מול ${URL.slice(0, 60)}...`);
 const ping = await (await fetch(URL)).json();
 console.log(`גרסת השרת: ${ping.version}`);
-if (ping.version < 3) { console.log('השרת עדיין בגרסה ישנה. צריך לפרסם קודם את Code.gs החדש.'); process.exit(1); }
+if (ping.version < 5) { console.log('השרת עדיין בגרסה ישנה. צריך לפרסם קודם את Code.gs החדש.'); process.exit(1); }
 const t0 = Date.now();
 const endAt = t0 + MINUTES * 60000;
 const timer = setInterval(() => console.log(`  ${sec(Date.now() - t0)} ש׳: ${stats.req} בקשות, ${stats.fail} נכשלו, ${stats.inflight} באוויר`), 30000);

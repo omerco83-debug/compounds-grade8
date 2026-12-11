@@ -118,9 +118,14 @@ describe('Code.gs', () => {
     expect(S.sheet('students').data).toHaveLength(121);
     expect(post({ op: 'all', token: token() }).students).toHaveLength(120);
     const row = () => S.sheet('students').data.find((r: any[]) => r[0] === 'ח3|תלמיד 7');
+    // מסך שהושלם: השורה לא מתעדכנת בכל שמירה (לכל היותר פעם בשתי דקות), כדי לא להעמיס על הגיליון
     post({ op: 'sync', key: 'ח3|תלמיד 7', progress: progress('ח3', 'תלמיד 7', { createdAt: 1, updatedAt: 20, screens: { a: { done: true } } }) });
+    expect(row()[7]).toBe(0);
+    // חלק שהתחיל: מתעדכן מיד
+    post({ op: 'sync', key: 'ח3|תלמיד 7', progress: progress('ח3', 'תלמיד 7', { createdAt: 1, updatedAt: 30, screens: { a: { done: true } }, parts: { p1: { current: 'a', maxIndex: 1 } } }) });
+    expect(row()[5]).toBe('בתהליך');
     expect(row()[7]).toBe(1);
-    expect(post({ op: 'load', key: 'ח3|תלמיד 7' }).progress.updatedAt).toBe(20);
+    expect(post({ op: 'load', key: 'ח3|תלמיד 7' }).progress.updatedAt).toBe(30);
   });
 
   it('ניקוי בדיקת עומס מוחק רק את הכיתה "בדיקת עומס"', () => {

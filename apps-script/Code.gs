@@ -20,7 +20,7 @@
  * ורשימת הקודים ומיקומי הקבצים נשמרים במטמון כדי לא לקרוא את הגיליון בכל בקשה.
  */
 
-var VERSION = 4;
+var VERSION = 5;
 var MAX_EVENTS_PER_CALL = 500;
 var MAX_FAILS = 8;
 var LOCK_SEC = 600;
@@ -163,35 +163,58 @@ function saveProgress(p) {
     var f = DriveApp.getFolderById(prop('PROGRESS_ID')).createFile(safeName(key) + '.json', first, 'application/json');
     fileId = f.getId();
     keepCopy(key, first);
+    // תלמיד חדש: שורה אחת עם הסיכום, בפעולה אחת על הגיליון.
     // appendRow מוסיף שורה בלי לדרוס שורה שנוספה באותו רגע בבקשה אחרת
-    sheet('students').appendRow([key, p.student.cls, p.student.name, new Date(), fileId, '', '', 0]);
+    var s = summaryOf(p);
+    sheet('students').appendRow([key, p.student.cls, p.student.name, new Date(p.updatedAt || Date.now()), fileId, s.p1, s.p2, s.screens]);
     cache().put('f:' + key, fileId, CACHE_SEC);
+    cache().putAll(sumCache(key, s));
+    return { review: review };
   }
   updateSummary(key, fileId, p);
   return { review: review };
 }
 
-/** עדכון השורה של התלמיד בלשונית students, רק כשמשהו בה השתנה (חלק התחיל או הושלם, מסך הושלם) */
-function updateSummary(key, fileId, p) {
+function summaryOf(p) {
   var parts = p.parts || {};
   var status = function (id) { var x = parts[id]; return !x ? '' : x.finishedAt ? 'הושלם' : 'בתהליך'; };
-  var screensDone = Object.keys(p.screens || {}).filter(function (k) { return p.screens[k].done; }).length;
-  var sum = [status('p1'), status('p2'), screensDone].join('|');
-  var ck = 'sum:' + key;
-  if (cache().get(ck) === sum) return;
-  var row = findStudent(key, true);
-  if (!row) { sheet('students').appendRow([key, p.student.cls, p.student.name, new Date(), fileId, '', '', 0]); row = findStudent(key, true); }
-  if (!row) return;
-  sheet('students').getRange(row.row, 4, 1, 5).setValues([[new Date(p.updatedAt || Date.now()), fileId, status('p1'), status('p2'), screensDone]]);
-  cache().put(ck, sum, CACHE_SEC);
+  var screens = Object.keys(p.screens || {}).filter(function (k) { return p.screens[k].done; }).length;
+  return { p1: status('p1'), p2: status('p2'), screens: screens };
+}
+function sumCache(key, s) {
+  var o = {};
+  o['sum:' + key] = [s.p1, s.p2, s.screens].join('|');
+  o['sumt:' + key] = String(Date.now());
+  return o;
 }
 
-/** מזהה קובץ ההתקדמות של התלמיד (או null), דרך המטמון ואם צריך דרך הגיליון */
+/**
+ * עדכון השורה של התלמיד בלשונית students (סיכום לעין בלבד; לוח הבקרה קורא את הקבצים).
+ * כדי לא להעמיס על הגיליון: מיד כשחלק מתחיל או מסתיים, ומספר המסכים לכל היותר פעם בשתי דקות
+ */
+function updateSummary(key, fileId, p) {
+  var s = summaryOf(p);
+  var sum = [s.p1, s.p2, s.screens].join('|');
+  var got = cache().getAll(['sum:' + key, 'sumt:' + key]);
+  var old = got['sum:' + key];
+  if (old === sum) return;
+  var partsChanged = !old || old.split('|').slice(0, 2).join('|') !== [s.p1, s.p2].join('|');
+  if (!partsChanged && Date.now() - Number(got['sumt:' + key] || 0) < 120000) return;
+  var row = findStudent(key, true);
+  if (!row) { sheet('students').appendRow([key, p.student.cls, p.student.name, new Date(p.updatedAt || Date.now()), fileId, s.p1, s.p2, s.screens]); }
+  else sheet('students').getRange(row.row, 4, 1, 5).setValues([[new Date(p.updatedAt || Date.now()), fileId, s.p1, s.p2, s.screens]]);
+  cache().putAll(sumCache(key, s));
+}
+
+/**
+ * מזהה קובץ ההתקדמות של התלמיד (או null), דרך המטמון ואם צריך דרך הגיליון.
+ * תלמיד שאין לו עדיין קובץ נזכר לשתי דקות ('-'), כדי שהכניסה והשמירה הראשונה לא יקראו את הגיליון שוב ושוב
+ */
 function studentFile(key) {
   var c = cache().get('f:' + key);
-  if (c) return c;
+  if (c) return c === '-' ? null : c;
   var row = findStudent(key, true);
-  if (!row || !row.fileId) return null;
+  if (!row || !row.fileId) { cache().put('f:' + key, '-', 120); return null; }
   cache().put('f:' + key, row.fileId, CACHE_SEC);
   return row.fileId;
 }
@@ -218,12 +241,21 @@ function allReviews() {
   return out;
 }
 
+/**
+ * בדיקת המורה של תלמיד. הלשונית reviews נקראת פעם אחת לכולם (rv*), ולא פעם לכל תלמיד חדש.
+ * saveReview מעדכן את המטמון של התלמיד מיד
+ */
 function getReview(key) {
-  var c = cache().get('rv:' + key);
+  var got = cache().getAll(['rv:' + key, 'rv*']);
+  var c = got['rv:' + key];
   if (c) return c === '-' ? null : JSON.parse(c);
-  var r = allReviews()[key] || null;
-  cache().put('rv:' + key, r ? JSON.stringify(r) : '-', CACHE_SEC);
-  return r;
+  if (got['rv*']) return null; // כל הבדיקות כבר במטמון, ולתלמיד הזה אין בדיקה
+  var all = allReviews();
+  var put = { 'rv*': '1' };
+  Object.keys(all).forEach(function (k) { put['rv:' + k] = JSON.stringify(all[k]); });
+  if (!all[key]) put['rv:' + key] = '-';
+  try { cache().putAll(put, CACHE_SEC); } catch (e) { /* גדול מדי למטמון: נקרא שוב בפעם הבאה */ }
+  return all[key] || null;
 }
 
 function saveReview(key, review) {
@@ -485,7 +517,7 @@ function cleanupLoadTest() {
     try { DriveApp.getFileById(rows[i][4]).setTrashed(true); } catch (e) { /* כבר נמחק */ }
     var it = eventsFolder().getFilesByName(safeName(key) + '.jsonl');
     while (it.hasNext()) it.next().setTrashed(true);
-    ['f:', 'sum:', 'rv:', 'ev:', 'fail:', 'p:'].forEach(function (p) { cache().remove(p + key); });
+    ['f:', 'sum:', 'sumt:', 'rv:', 'ev:', 'fail:', 'p:'].forEach(function (p) { cache().remove(p + key); });
     sh.deleteRow(i + 1);
     removed++;
   }
